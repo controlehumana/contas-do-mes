@@ -1,0 +1,10 @@
+# A planilha e o seed carregam senhas de portal em texto puro.
+# Eles servem para a carga inicial, feita rodando o site localmente,
+# e nunca devem subir para o repositório.
+seed.json
+*.xlsx
+*.xlsm
+
+.DS_Store
+Thumbs.db
+__pycache__/

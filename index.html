@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contas do mês</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ENTRAR -->
+<section id="tela-login" class="login" hidden>
+  <form id="form-login" class="login-cartao">
+    <p class="login-eyebrow">Humana Alimentar</p>
+    <h1 class="login-titulo">Contas do mês</h1>
+    <p class="login-texto">As contas de energia, água e telecom que precisam ser buscadas nos portais das operadoras.</p>
+    <label class="campo">
+      <span>E-mail</span>
+      <input type="email" id="login-email" autocomplete="username" required>
+    </label>
+    <label class="campo">
+      <span>Senha</span>
+      <input type="password" id="login-senha" autocomplete="current-password" required>
+    </label>
+    <button type="submit" class="botao botao-forte" id="btn-entrar">Entrar</button>
+    <p class="login-erro" id="login-erro" role="alert"></p>
+  </form>
+</section>
+
+<!-- APLICAÇÃO -->
+<div id="app" class="janela" hidden>
+
+  <div class="titulo-janela">
+    <span class="semaforo"><i class="sinal vermelho"></i><i class="sinal amarelo"></i><i class="sinal verde"></i></span>
+    <span class="titulo-janela-texto">Contas do mês · Humana Alimentar</span>
+    <span class="titulo-janela-dir">
+      <span class="usuario" id="usuario-email"></span>
+      <button class="link" id="btn-sair">Sair</button>
+    </span>
+  </div>
+
+  <div class="corpo">
+    <aside class="lateral">
+      <nav class="grupo" id="filtros-categoria"></nav>
+
+      <p class="lateral-titulo">Visualização</p>
+      <div class="segmentado" id="seg-agrupamento">
+        <button data-agrupar="vencimento" aria-pressed="true">Vencimento</button>
+        <button data-agrupar="operadora" aria-pressed="false">Operadora</button>
+      </div>
+
+      <p class="lateral-titulo">Telas</p>
+      <nav class="grupo" id="nav-telas">
+        <button data-visao="mes" aria-current="true">Este mês</button>
+        <button data-visao="historico">Histórico</button>
+        <button data-visao="contas">Contas</button>
+      </nav>
+    </aside>
+
+    <main class="conteudo">
+      <header class="barra">
+        <h1 class="barra-titulo" id="barra-titulo">Por vencimento</h1>
+        <div class="barra-acoes">
+          <button class="botao botao-azul" id="btn-nova-conta">Nova conta</button>
+          <div class="segmentado" id="seg-situacao">
+            <button data-situacao="todas" aria-pressed="true">Todas</button>
+            <button data-situacao="pendentes" aria-pressed="false">Pendentes</button>
+            <button data-situacao="pegas" aria-pressed="false">Pegas</button>
+          </div>
+          <select class="seletor" id="filtro-operadora" aria-label="Filtrar por operadora"></select>
+          <div class="mes">
+            <button class="seta" id="mes-anterior" aria-label="Mês anterior">‹</button>
+            <span class="mes-nome" id="mes-atual"></span>
+            <button class="seta" id="mes-seguinte" aria-label="Próximo mês">›</button>
+          </div>
+          <div class="progresso" id="progresso"></div>
+        </div>
+      </header>
+
+      <div class="painel">
+        <section id="visao-mes" class="visao"></section>
+        <section id="visao-historico" class="visao" hidden></section>
+        <section id="visao-contas" class="visao" hidden></section>
+      </div>
+
+      <footer class="rodape" id="rodape"></footer>
+    </main>
+  </div>
+</div>
+
+<!-- CADASTRO / EDIÇÃO -->
+<dialog id="dlg-conta" class="dialogo">
+  <form id="form-conta" method="dialog">
+    <header class="dialogo-topo">
+      <h2 id="dlg-titulo">Nova conta</h2>
+      <button type="button" class="link" id="btn-fechar-dlg">Fechar</button>
+    </header>
+    <div class="dialogo-corpo">
+      <div class="grade-form">
+        <label class="campo"><span>Operadora</span>
+          <input id="f-operadora" list="lista-operadoras" required placeholder="Vivo, CPFL, Sabesp…">
+          <datalist id="lista-operadoras"></datalist>
+        </label>
+        <label class="campo"><span>Tipo</span>
+          <select id="f-categoria">
+            <option value="energia">Energia elétrica</option>
+            <option value="agua">Água e esgoto</option>
+            <option value="telecom">Internet / telefonia</option>
+          </select>
+        </label>
+        <label class="campo"><span>Serviço</span>
+          <input id="f-servico" placeholder="Internet fibra, Energia, Telefone fixo…">
+        </label>
+        <label class="campo"><span>Dia do vencimento</span>
+          <input id="f-vencimento" type="number" min="1" max="31" inputmode="numeric">
+        </label>
+        <label class="campo campo-largo"><span>Razão social</span>
+          <input id="f-razao" required>
+        </label>
+        <label class="campo"><span>Cidade</span>
+          <input id="f-cidade">
+        </label>
+        <label class="campo"><span>CNPJ / CPF</span>
+          <input id="f-cnpj" class="mono">
+        </label>
+        <label class="campo"><span>Número da conta</span>
+          <input id="f-identificador" class="mono" placeholder="Conta, UC, matrícula…">
+        </label>
+        <label class="campo"><span>Como esse número se chama</span>
+          <input id="f-rotulo" placeholder="Numero da Conta">
+        </label>
+        <label class="campo campo-largo"><span>Link de acesso</span>
+          <input id="f-link" type="url" placeholder="https://">
+        </label>
+        <label class="campo"><span>Login</span>
+          <input id="f-login" class="mono">
+        </label>
+        <label class="campo"><span>Senha do portal</span>
+          <input id="f-senha" class="mono">
+        </label>
+        <label class="campo campo-largo"><span>E-mail de recebimento</span>
+          <input id="f-email">
+        </label>
+        <label class="campo campo-largo"><span>Observação sobre o acesso</span>
+          <input id="f-acesso" placeholder="Entregue na loja após medição, vem por e-mail…">
+        </label>
+      </div>
+    </div>
+    <footer class="dialogo-rodape">
+      <button type="button" class="botao botao-perigo" id="btn-desativar" hidden>Encerrar conta</button>
+      <span class="espaco"></span>
+      <button type="button" class="botao botao-azul" id="btn-salvar-conta">Salvar conta</button>
+    </footer>
+  </form>
+</dialog>
+
+<div id="avisos" class="avisos" aria-live="polite"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
