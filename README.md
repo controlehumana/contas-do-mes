@@ -65,29 +65,35 @@ Abra <http://127.0.0.1:8099>, entre com o usuário do passo 1 e clique em
 Firestore de uma vez. Esse botão só aparece enquanto não existe nenhuma conta
 cadastrada, então não há risco de importar duas vezes.
 
-### 5. Publicar
+## O site está no ar
 
-O site é estático: `index.html`, `styles.css`, `app.js` e `firebase-config.js`.
+<https://controlehumana.github.io/contas-do-mes/>
 
-**GitHub Pages** (conta gratuita exige repositório público):
+Repositório: <https://github.com/controlehumana/contas-do-mes>, público, branch
+`main`, GitHub Pages servindo a raiz. Para publicar uma mudança, basta:
 
 ```powershell
-git init
-git add .
-git commit -m "Contas do mês"
-gh repo create contas-do-mes --public --source=. --push
+git add -A
+git commit -m "o que mudou"
+git push
 ```
 
-Depois, em **Settings > Pages**, escolha a branch `main` e a pasta raiz.
+O Pages reconstrói sozinho em um ou dois minutos.
 
-O `.gitignore` já mantém o `seed.json` e o `.xlsx` fora do repositório, e é isso o
-que impede as senhas de irem para um repositório público. O que fica visível
-é a `firebaseConfig`, que é pública por natureza; quem protege os dados é a
-regra do Firestore.
+O domínio `controlehumana.github.io` está na lista de domínios autorizados do
+Firebase Authentication. Sem isso o login falharia com `auth/unauthorized-domain`.
+Se um dia o site mudar de endereço, esse é o primeiro lugar a conferir.
 
-**Vercel**, se preferir manter o repositório privado: crie o repositório como
-`--private`, importe o projeto na Vercel e publique sem nenhuma configuração
-de build.
+### Por que dá para o repositório ser público
+
+O `.gitignore` mantém o `seed.json` e o `.xlsx` fora do versionamento, que são
+os únicos arquivos com as senhas dos portais. O que fica visível é o código e a
+`firebaseConfig`, que é pública por natureza: qualquer visitante do site a
+recebe de qualquer forma. Quem protege os dados é a regra do Firestore, que
+exige um login com o e-mail autorizado.
+
+Ao mexer na documentação, não cole dados reais de conta (senha, CPF, CNPJ,
+número de conta) nos exemplos. O repositório é público.
 
 ---
 

@@ -39,6 +39,21 @@ Firestore. Substitui a aba *Controle Marco* de `CONTROLE CONTAS.xlsx`.
 - **Vencida só nos dois meses mais recentes.** Ver README. A planilha tem
   muitos meses em branco que nunca foram controlados.
 
+## Publicação
+
+No ar em <https://controlehumana.github.io/contas-do-mes/>, a partir do
+repositório **público** `controlehumana/contas-do-mes`, branch `main`, raiz.
+Push na main republica sozinho.
+
+Duas consequências de ser público, ambas já tratadas: o `seed.json` e o `.xlsx`
+estão no `.gitignore`, e a documentação não pode conter dados reais de conta.
+Um exemplo com senha e CPF reais já precisou ser removido do README antes da
+publicação.
+
+O remote usa `https://controlehumana@github.com/...` porque o `gh` da máquina
+está autenticado como `supportsolucoes`, que é a conta pessoal do usuário e não
+tem acesso ao repositório da empresa.
+
 ## Ao mexer
 
 - Não há build nem testes. Para conferir uma mudança de tela, suba
