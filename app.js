@@ -476,6 +476,21 @@ function desenharHistorico() {
 /* ----------------------------------------------------------------- contas */
 
 function desenharContas() {
+  // A barra de busca é montada uma vez só e fica fora do que se regera.
+  // Regerá-la a cada tecla destruía o próprio campo no meio da digitação: o
+  // cursor pulava e as teclas mortas (ç, ã) não fechavam o acento.
+  if (!$("#campo-busca")) {
+    $("#visao-contas").innerHTML = `
+      <div class="barra-contas">
+        <input class="busca" id="campo-busca" placeholder="Buscar por operadora, empresa, cidade, número da conta…">
+        <span class="contador" id="contador-contas"></span>
+      </div>
+      <div class="bloco" id="lista-contas"></div>`;
+    const campo = $("#campo-busca");
+    campo.value = estado.busca;
+    campo.oninput = () => { estado.busca = campo.value; desenharContas(); };
+  }
+
   const termo = estado.busca.trim().toLowerCase();
   const lista = estado.contratos
     .filter((c) => estado.categoria === "todas" || c.categoria === estado.categoria)
@@ -483,12 +498,11 @@ function desenharContas() {
       .some((v) => String(v || "").toLowerCase().includes(termo)))
     .sort((a, b) => a.operadora.localeCompare(b.operadora, "pt-BR") || (a.ordem ?? 0) - (b.ordem ?? 0));
 
-  $("#visao-contas").innerHTML = `
-    <div class="barra-contas">
-      <input class="busca" id="campo-busca" placeholder="Buscar por operadora, empresa, cidade, número da conta…" value="${esc(estado.busca)}">
-      <span class="contador">${lista.length} ${lista.length === 1 ? "conta" : "contas"}</span>
-    </div>
-    <div class="bloco">
+  const campo = $("#campo-busca");
+  if (campo !== document.activeElement && campo.value !== estado.busca) campo.value = estado.busca;
+
+  $("#contador-contas").textContent = `${lista.length} ${lista.length === 1 ? "conta" : "contas"}`;
+  $("#lista-contas").innerHTML = `
       ${lista.map((c) => `
         <div class="linha-conta ${c.ativo === false ? "inativa" : ""}">
           <i class="ponto ${esc(c.categoria)}"></i>
@@ -500,11 +514,8 @@ function desenharContas() {
           </span>
           <span class="venc"><span class="dia">venc. <b>${c.diaVencimento ?? "?"}</b></span></span>
           <button class="botao" data-editar="${esc(c.id)}">Editar</button>
-        </div>`).join("")}
-    </div>`;
+        </div>`).join("")}`;
 
-  const busca = $("#campo-busca");
-  busca.oninput = () => { estado.busca = busca.value; desenharContas(); $("#campo-busca").focus(); };
   for (const b of document.querySelectorAll("[data-editar]")) {
     b.onclick = () => abrirFormulario(estado.contratos.find((c) => c.id === b.dataset.editar));
   }
