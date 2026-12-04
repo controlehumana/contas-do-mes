@@ -266,7 +266,7 @@ input,select{font:inherit; color:inherit;}
 }
 .linha{
   display:grid;
-  grid-template-columns:auto auto auto minmax(120px,1fr) auto auto;
+  grid-template-columns:auto auto auto minmax(120px,1fr) auto 96px auto;
   align-items:center; gap:10px;
   padding:8px 12px;
   border-bottom:1px solid var(--linha-suave);
@@ -314,6 +314,15 @@ input,select{font:inherit; color:inherit;}
   max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .linha.vencida .venc .dia,.linha.vencida .venc .dia b{color:var(--alerta);}
 
+.valor{
+  width:96px; text-align:right; font-family:var(--mono); font-size:12px;
+  border:1px solid transparent; border-radius:var(--raio-p); background:transparent;
+  padding:4px 6px; color:var(--ink);
+}
+.valor:hover{border-color:var(--linha);}
+.valor:focus{border-color:var(--azul); background:var(--conteudo); outline:0;}
+.valor::placeholder{color:var(--ink-faint);}
+.total-mes{font-weight:600; color:var(--ink);}
 .acoes{display:flex; gap:2px;}
 .icone{
   width:24px; height:24px; border:1px solid transparent; border-radius:5px;

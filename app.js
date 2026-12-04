@@ -8,7 +8,7 @@ import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
-  getFirestore, collection, onSnapshot, doc, setDoc, updateDoc, writeBatch, serverTimestamp,
+  getFirestore, collection, onSnapshot, doc, setDoc, updateDoc, deleteField, writeBatch, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 import { firebaseConfig, MES_INICIO } from "./firebase-config.js";
@@ -126,6 +126,30 @@ function estaVencida(contrato, mes) {
   return dia ? new Date().getDate() > dia : false;
 }
 
+// Valor da fatura, guardado em `valores` ({"2026-08": 123.45}) no mesmo
+// documento da conta, como os status.
+function valorDe(contrato, mes) {
+  const v = contrato.valores?.[mes];
+  return typeof v === "number" ? v : null;
+}
+
+function moeda(n) {
+  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+// Aceita "1.234,56", "1234,56" e "1234.56".
+function lerValor(texto) {
+  let t = String(texto).replace(/[^\d,.-]/g, "");
+  if (!t) return null;
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  const n = Number(t);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : NaN;
+}
+
+function somaValores(lista, mes) {
+  return lista.reduce((t, c) => t + (valorDe(c, mes) || 0), 0);
+}
+
 function contratosAtivos() {
   return estado.contratos.filter((c) => c.ativo !== false);
 }
@@ -230,6 +254,7 @@ function desenharProgresso() {
   const pct = total ? Math.round((pegas / total) * 100) : 0;
   $("#progresso").innerHTML = `
     <span>${pegas}/${total}</span>
+    <span class="total-mes" title="Soma das faturas lançadas no mês">${moeda(somaValores(contratosDaCategoria(), estado.mes))}</span>
     <span class="trilho"><span class="cheio" style="width:${pct}%"></span></span>`;
 }
 
@@ -297,7 +322,8 @@ function desenharMes() {
   alvo.innerHTML = blocos.map(({ rotulo, contas }) => {
     const { pegas, total } = placar(contas);
     return `
-      <p class="grupo-rotulo">${esc(rotulo)} <span class="parcial">${pegas}/${total}</span></p>
+      <p class="grupo-rotulo">${esc(rotulo)} <span class="parcial">${pegas}/${total}</span>${
+        somaValores(contas, estado.mes) ? ` <span class="parcial">${moeda(somaValores(contas, estado.mes))}</span>` : ""}</p>
       <div class="bloco">${contas.map(linhaConta).join("")}</div>`;
   }).join("");
 
@@ -356,6 +382,11 @@ function linhaConta(c) {
       <span class="dia">venc. <b>${c.diaVencimento ?? "?"}</b></span>
       <span class="numero" title="${esc(c.rotuloIdentificador || "")}">${esc(c.identificador || "")}</span>
     </span>
+    <input class="valor" data-valor="${esc(c.id)}" inputmode="decimal" autocomplete="off"
+      aria-label="Valor da fatura"
+      value="${valorDe(c, estado.mes) !== null ? esc(valorDe(c, estado.mes).toLocaleString("pt-BR", { minimumFractionDigits: 2 })) : ""}"
+      placeholder="${valorDe(c, somaMeses(estado.mes, -1)) !== null ? esc(valorDe(c, somaMeses(estado.mes, -1)).toLocaleString("pt-BR", { minimumFractionDigits: 2 })) : "R$"}"
+      title="Valor da fatura de ${esc(nomeMes(estado.mes))}${valorDe(c, somaMeses(estado.mes, -1)) !== null ? " (o texto cinza é o mês anterior)" : ""}">
     <span class="acoes">
       <button class="icone" data-detalhe="${esc(c.id)}" aria-expanded="${aberta}" title="Link, login e senha">${ICONE_INFO}</button>
       <button class="icone" data-encerrar="${esc(c.id)}" title="Encerrar conta">${ICONE_ENCERRAR}</button>
@@ -392,6 +423,10 @@ function ligarEventosMes() {
       const atual = b.getAttribute("aria-pressed") === "true";
       marcar(b.dataset.marcar, estado.mes, atual ? "pendente" : "pego");
     };
+  }
+  for (const i of document.querySelectorAll("[data-valor]")) {
+    i.onkeydown = (ev) => { if (ev.key === "Enter") i.blur(); };
+    i.onchange = () => salvarValor(i.dataset.valor, estado.mes, i.value);
   }
   for (const b of document.querySelectorAll("[data-detalhe]")) {
     b.onclick = () => {
@@ -449,7 +484,7 @@ function desenharHistorico() {
         const classe = s === "pendente" && estaVencida(c, m) ? "atrasado" : s;
         return `<td><button class="celula ${classe} ${m === estado.mes ? "mes-corrente" : ""}"
           data-celula="${esc(c.id)}" data-mes="${m}"
-          title="${esc(c.razaoSocial)} · ${nomeMes(m)} · ${STATUS[s].rotulo}">${STATUS[s].curto}</button></td>`;
+          title="${esc(c.razaoSocial)} · ${nomeMes(m)} · ${STATUS[s].rotulo}${valorDe(c, m) !== null ? " · " + moeda(valorDe(c, m)) : ""}">${STATUS[s].curto}</button></td>`;
       }).join("")}
     </tr>`).join("");
 
@@ -671,6 +706,27 @@ async function marcar(id, mes, status) {
     });
   } catch (e) {
     aviso(`Não deu para marcar: ${e.message}`, "erro");
+  }
+}
+
+async function salvarValor(id, mes, texto) {
+  const valor = lerValor(texto);
+  if (Number.isNaN(valor)) { aviso("Valor inválido", "erro"); desenhar(); return; }
+  if (DEMO) {
+    const c = estado.contratos.find((x) => x.id === id);
+    const valores = { ...c.valores };
+    if (valor === null) delete valores[mes]; else valores[mes] = valor;
+    c.valores = valores;
+    desenhar();
+    return;
+  }
+  try {
+    await updateDoc(doc(db, "contratos", id), {
+      [`valores.${mes}`]: valor === null ? deleteField() : valor,
+      atualizadoEm: serverTimestamp(),
+    });
+  } catch (e) {
+    aviso(`Não deu para salvar o valor: ${e.message}`, "erro");
   }
 }
 
