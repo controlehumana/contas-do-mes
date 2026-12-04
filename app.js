@@ -36,6 +36,8 @@ const CATEGORIAS = {
   energia: "Energia elétrica",
   agua:    "Água e esgoto",
   telecom: "Internet / telefonia",
+  monitoramento: "Monitoramento",
+  locacao: "Locação",
 };
 
 // Faixas do mês, como no carnê: a primeira semana concentra energia e água,
@@ -57,6 +59,7 @@ const estado = {
   operadora: "todas",
   abertos: new Set(),
   busca: "",
+  buscaMes: "",
   carregado: false,
 };
 
@@ -172,6 +175,7 @@ function desenhar() {
   const soMes = estado.visao === "mes";
   $("#seg-situacao").hidden = !soMes;
   $("#filtro-operadora").hidden = !soMes;
+  $("#busca-mes").hidden = !soMes;
   $("#progresso").hidden = !soMes;
   // o mês não muda nada no cadastro, só em Este mês e no Histórico
   $(".mes").hidden = estado.visao === "contas";
@@ -277,6 +281,9 @@ function desenharMes() {
 
   let lista = contratosDaCategoria();
   if (estado.operadora !== "todas") lista = lista.filter((c) => c.operadora === estado.operadora);
+  const termoMes = estado.buscaMes.trim().toLowerCase();
+  if (termoMes) lista = lista.filter((c) => [c.operadora, c.razaoSocial, c.cidade, c.identificador, c.cnpj, c.servico]
+    .some((v) => String(v || "").toLowerCase().includes(termoMes)));
   if (estado.situacao === "pendentes") lista = lista.filter((c) => statusDe(c, estado.mes) === "pendente");
   if (estado.situacao === "pegas") lista = lista.filter((c) => statusDe(c, estado.mes) === "pego");
 
@@ -722,6 +729,7 @@ $("#btn-nova-conta").onclick = () => abrirFormulario(null);
 $("#btn-salvar-conta").onclick = salvarConta;
 $("#btn-fechar-dlg").onclick = () => $("#dlg-conta").close();
 $("#btn-desativar").onclick = alternarAtivo;
+$("#busca-mes").oninput = (ev) => { estado.buscaMes = ev.target.value; desenharMes(); };
 $("#filtro-operadora").onchange = (ev) => { estado.operadora = ev.target.value; desenhar(); };
 
 for (const b of document.querySelectorAll("#nav-telas button")) {

@@ -24,6 +24,8 @@
   --agua-suave:#dbedf9;
   --telecom:#6d4f8c;
   --telecom-suave:#e6dcef;
+  --monitoramento:#1f7a5c; --monitoramento-suave:#d6eee5;
+  --locacao:#b0394f; --locacao-suave:#f6dde1;
   --ok:#25a13f;
   --ok-suave:#dbf3e0;
   --alerta:#a24a26;
@@ -56,6 +58,8 @@
     --energia:#e0a967; --energia-suave:#3a2e1a;
     --agua:#5fb0e8;   --agua-suave:#173042;
     --telecom:#bd9fe0; --telecom-suave:#31263e;
+  --monitoramento:#5fcfa6; --monitoramento-suave:#16352b;
+  --locacao:#ef8a9c; --locacao-suave:#3d1d24;
     --ok:#54c96e;      --ok-suave:#173a20;
     --alerta:#e39471;  --alerta-suave:#3c281c;
     --titulo-1:#2c2c2e; --titulo-2:#232324;
@@ -70,6 +74,8 @@
   --energia:#e0a967; --energia-suave:#3a2e1a;
   --agua:#5fb0e8; --agua-suave:#173042;
   --telecom:#bd9fe0; --telecom-suave:#31263e;
+  --monitoramento:#5fcfa6; --monitoramento-suave:#16352b;
+  --locacao:#ef8a9c; --locacao-suave:#3d1d24;
   --ok:#54c96e; --ok-suave:#173a20;
   --alerta:#e39471; --alerta-suave:#3c281c;
   --titulo-1:#2c2c2e; --titulo-2:#232324;
@@ -212,6 +218,8 @@ input,select{font:inherit; color:inherit;}
 .grupo .marca.energia{background:var(--energia);}
 .grupo .marca.agua{background:var(--agua);}
 .grupo .marca.telecom{background:var(--telecom);}
+.grupo .marca.monitoramento{background:var(--monitoramento);}
+.grupo .marca.locacao{background:var(--locacao);}
 .grupo .rotulo{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .contador{font-family:var(--mono); font-size:11px; color:var(--ink-faint);}
 .lateral .segmentado{width:100%;}
@@ -281,6 +289,8 @@ input,select{font:inherit; color:inherit;}
 .ponto.energia{background:var(--energia);}
 .ponto.agua{background:var(--agua);}
 .ponto.telecom{background:var(--telecom);}
+.ponto.monitoramento{background:var(--monitoramento);}
+.ponto.locacao{background:var(--locacao);}
 
 .etiqueta{
   font-size:10.5px; padding:2px 7px; border-radius:5px; white-space:nowrap;
@@ -289,6 +299,8 @@ input,select{font:inherit; color:inherit;}
 .etiqueta.energia{background:var(--energia-suave); color:var(--energia);}
 .etiqueta.agua{background:var(--agua-suave); color:var(--agua);}
 .etiqueta.telecom{background:var(--telecom-suave); color:var(--telecom);}
+.etiqueta.monitoramento{background:var(--monitoramento-suave); color:var(--monitoramento);}
+.etiqueta.locacao{background:var(--locacao-suave); color:var(--locacao);}
 .etiqueta.fraca{background:transparent; border:1px solid var(--linha); color:var(--ink-faint);}
 
 .identidade{min-width:0; display:flex; align-items:baseline; gap:8px;}
@@ -373,6 +385,7 @@ table.grade th.rotulo .nome{display:block; line-height:1.3; white-space:nowrap; 
   flex:1; min-width:200px; border:1px solid var(--linha); border-radius:var(--raio-p);
   background:var(--conteudo); padding:7px 10px;
 }
+.busca-mes{flex:0 1 220px; min-width:140px;}
 .linha-conta{
   display:grid; grid-template-columns:auto auto minmax(140px,1fr) auto auto; gap:10px;
   align-items:center; padding:9px 12px; border-bottom:1px solid var(--linha-suave);
